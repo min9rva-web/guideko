@@ -366,10 +366,14 @@ export default function FindGuide() {
               <input
                 type="number"
                 min="1"
+                max="20"
                 value={visitors}
                 onChange={(e) =>
                   setVisitors(
-                    Math.max(1, Number(e.target.value))
+                    Math.min(
+                      20,
+                      Math.max(1, Number(e.target.value))
+                    )
                   )
                 }
                 className="w-full rounded-2xl border border-white/10 bg-white/10 px-5 py-4 outline-none focus:border-[#D8C39F]"
