@@ -1,4 +1,5 @@
-﻿"use client";
+
+"use client";
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -51,7 +52,7 @@ function getLocalDate() {
 export default function FindGuide() {
   const [date, setDate] = useState("");
   const [language, setLanguage] = useState("");
-  const [visitors, setVisitors] = useState(1);
+  const [visitors, setVisitors] = useState("1");
   const [hikeName, setHikeName] = useState("");
   const [time, setTime] = useState("");
 
@@ -65,6 +66,8 @@ export default function FindGuide() {
   const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
 
+  const visitorCount = Math.min(20, Math.max(1, Number(visitors) || 1));
+
   const hike = hikes.find((item) => item.name === hikeName);
   const availableTimes = hike ? hike.times : [];
 
@@ -72,14 +75,24 @@ export default function FindGuide() {
     date !== "" &&
     language !== "" &&
     hikeName !== "" &&
-    time !== "";
+    time !== "" &&
+    visitors !== "" &&
+    Number(visitors) >= 1 &&
+    Number(visitors) <= 20;
 
   const basePrice =
     hike?.type === "per person"
-      ? hike.price * visitors
+      ? hike.price * visitorCount
       : hike?.price ?? 0;
 
   const totalPrice = basePrice * (1 + GUIDEKO_COMMISSION);
+
+  function updateVisitors(value: number) {
+    const newValue = Math.min(20, Math.max(1, value));
+    setVisitors(String(newValue));
+    setSearched(false);
+    setBooking(false);
+  }
 
   function handleSearch() {
     if (!canSearch) return;
@@ -114,7 +127,7 @@ export default function FindGuide() {
         time,
         language,
         hike: hikeName,
-        visitors,
+        visitors: visitorCount,
         total_price: Math.round(totalPrice),
         status: "pending",
       });
@@ -196,7 +209,7 @@ export default function FindGuide() {
 
               <div className="flex justify-between border-b border-white/10 pb-4">
                 <span className="text-white/40">Visitors</span>
-                <span>{visitors}</span>
+                <span>{visitorCount}</span>
               </div>
 
               <div className="border-b border-white/10 pb-4">
@@ -280,18 +293,50 @@ export default function FindGuide() {
 
             <div>
               <label className="mb-2 block text-sm text-white/60">Visitors</label>
-              <input
-                type="number"
-                min="1"
-                max="20"
-                value={visitors}
-                onChange={(e) => {
-                  setVisitors(Math.min(20, Math.max(1, Number(e.target.value) || 1)));
-                  setSearched(false);
-                  setBooking(false);
-                }}
-                className="w-full rounded-2xl border border-white/10 bg-white/10 px-5 py-4 outline-none focus:border-[#D8C39F]"
-              />
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => updateVisitors(visitorCount - 1)}
+                  disabled={visitorCount <= 1}
+                  aria-label="Decrease visitors"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-2xl transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  −
+                </button>
+
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={visitors}
+                  onChange={(e) => {
+                    const value = e.target.value;
+
+                    if (/^\d*$/.test(value) && (value === "" || Number(value) <= 20)) {
+                      setVisitors(value);
+                      setSearched(false);
+                      setBooking(false);
+                    }
+                  }}
+                  onBlur={() => {
+                    const value = Number(visitors) || 1;
+                    updateVisitors(value);
+                  }}
+                  className="min-w-0 w-full rounded-2xl border border-white/10 bg-white/10 px-3 py-4 text-center outline-none focus:border-[#D8C39F]"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => updateVisitors(visitorCount + 1)}
+                  disabled={visitorCount >= 20}
+                  aria-label="Increase visitors"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-2xl transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  +
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-white/30">1–20 visitors</p>
             </div>
 
             <div>
@@ -322,7 +367,7 @@ export default function FindGuide() {
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {hikes.map((item) => {
               const price = item.type === "per person"
-                ? item.price * visitors
+                ? item.price * visitorCount
                 : item.price;
 
               const clientPrice = price * (1 + GUIDEKO_COMMISSION);
