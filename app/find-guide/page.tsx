@@ -6,12 +6,15 @@ import { supabase } from "@/lib/supabase";
 
 const GUIDEKO_COMMISSION = 0.15;
 
+
 const hikes = [
   {
     name: "Easy Hike",
     duration: 2,
     price: 90000,
     type: "per hike",
+    description:
+      "A gentle introduction to Ranomafana's rainforest, with opportunities to spot lemurs, chameleons and colourful frogs along the way.",
     times: ["07:00", "08:00", "09:00", "10:00"],
   },
   {
@@ -19,6 +22,8 @@ const hikes = [
     duration: 4,
     price: 150000,
     type: "per hike",
+    description:
+      "Spend more time exploring the forest's winding trails, rich vegetation and diverse wildlife. Some sections can be hilly, making this a more immersive experience.",
     times: ["07:00", "08:00"],
   },
   {
@@ -26,6 +31,8 @@ const hikes = [
     duration: 3,
     price: 120000,
     type: "per hike",
+    description:
+      "Head into the rainforest in the afternoon and enjoy its sounds and atmosphere while looking for wildlife among the trees.",
     times: ["13:00", "14:00"],
   },
   {
@@ -33,9 +40,12 @@ const hikes = [
     duration: 2,
     price: 40000,
     type: "per person",
+    description:
+      "After dark, explore the road outside the national park with a local guide. Look out for nocturnal creatures such as mouse lemurs, chameleons and frogs.",
     times: ["17:00", "18:00"],
   },
 ];
+
 
 function formatPrice(price: number) {
   return new Intl.NumberFormat("fr-FR").format(Math.round(price)) + " MGA";
@@ -401,7 +411,13 @@ export default function FindGuide() {
                     </p>
                   </div>
 
-                  <p className="mt-5 text-sm text-white/40">{item.type}</p>
+<p className="mt-4 text-sm leading-7 text-white/60">
+  {item.description}
+</p>
+
+<p className="mt-4 text-xs text-white/40">{item.type}</p>
+
+                  
 
                   {item.name === "Night Walk" && (
                     <p className="mt-3 text-xs leading-5 text-white/50">
