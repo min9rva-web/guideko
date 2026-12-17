@@ -2,10 +2,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 
 const GUIDEKO_COMMISSION = 0.15;
-
 
 const hikes = [
   {
@@ -45,7 +45,6 @@ const hikes = [
     times: ["17:00", "18:00"],
   },
 ];
-
 
 function formatPrice(price: number) {
   return new Intl.NumberFormat("fr-FR").format(Math.round(price)) + " MGA";
@@ -166,7 +165,16 @@ export default function FindGuide() {
     return (
       <main className="min-h-screen bg-[#18251D] px-6 py-8 text-white md:px-12">
         <nav className="mb-16">
-          <a href="/" className="text-2xl font-semibold">guideko</a>
+          <a href="/" className="inline-flex items-center">
+            <Image
+              src="/logo-guideko.png"
+              alt="Guideko"
+              width={180}
+              height={60}
+              priority
+              className="h-12 w-auto object-contain"
+            />
+          </a>
         </nav>
 
         <section className="mx-auto max-w-2xl">
@@ -256,7 +264,17 @@ export default function FindGuide() {
   return (
     <main className="min-h-screen bg-[#18251D] px-6 py-8 text-white md:px-12">
       <nav className="mb-16 flex items-center justify-between">
-        <a href="/" className="text-2xl font-semibold">guideko</a>
+        <a href="/" className="inline-flex items-center">
+          <Image
+            src="/logo-guideko.png"
+            alt="Guideko"
+            width={180}
+            height={60}
+            priority
+            className="h-12 w-auto object-contain"
+          />
+        </a>
+
         <a href="/" className="text-sm text-white/50 hover:text-white">
           Back home
         </a>
@@ -346,6 +364,7 @@ export default function FindGuide() {
                   +
                 </button>
               </div>
+
               <p className="mt-2 text-xs text-white/30">1–20 visitors</p>
             </div>
 
@@ -411,13 +430,11 @@ export default function FindGuide() {
                     </p>
                   </div>
 
-<p className="mt-4 text-sm leading-7 text-white/60">
-  {item.description}
-</p>
+                  <p className="mt-4 text-sm leading-7 text-white/60">
+                    {item.description}
+                  </p>
 
-<p className="mt-4 text-xs text-white/40">{item.type}</p>
-
-                  
+                  <p className="mt-4 text-xs text-white/40">{item.type}</p>
 
                   {item.name === "Night Walk" && (
                     <p className="mt-3 text-xs leading-5 text-white/50">
